@@ -93,12 +93,20 @@ curl -X POST -H "Token: <Your Token Key>" -d "{...}" "http://localhost:2095/app/
 | Endpoint               | Description              | Query Parameters                                |
 |------------------------|--------------------------|-------------------------------------------------|
 | `GET /apiv2/load`       | Load full data           | `lu` (string): Last update timestamp            |
-| `GET /apiv2/inbounds`   | Get inbound rules        | `id` (string, optional): Specific inbound ID    |
-| `GET /apiv2/outbounds`  | Get outbound rules       | None                                            |
-| `GET /apiv2/users`      | Retrieve user list       | None                                            |
+| `GET /apiv2/inbounds`   | Get inbound object(s)    | `id` (string, optional): Specific inbound ID    |
+| `GET /apiv2/outbounds`  | Get outbound objects     | none                                            |
+| `GET /apiv2/endpoints`  | Get endpoint objects     | none                                            |
+| `GET /apiv2/tls`        | Get tls objects          | none                                            |
+| `GET /apiv2/clients`    | Get client objects       | `id` (string, optional): Specific client ID     |
+| `GET /apiv2/config`     | Get config objects       | none                                            |
+| `GET /apiv2/users`      | Retrieve user list       | none                                            |
+| `GET /apiv2/settings`   | Get app settings         | none                                            |
 | `GET /apiv2/stats`      | Get statistical data     | `resource` (string), `tag` (string), `limit` (integer, default: 100) |
 | `GET /apiv2/status`     | Get server status        | `r` (string): Status request type               |
+| `GET /apiv2/onlines`    | Get online lists         | none                                            |
 | `GET /apiv2/logs`       | Retrieve server logs     | `c` (integer): Number of logs to retrieve, `l` (string): Log level |
+| `GET /apiv2/changes`    | Get user changes         | `a` (string, optional): actor name, `k` (string, optional): key, `c` (integer) limit  |
+| `GET /apiv2/keypairs`   | Get keypairs             | `k` (string): ech|tls|reality|wireguard, `o` (string) Options  |
 | `GET /apiv2/getdb`      | Download the database file| `exclude` (string): Fields to exclude           |
 
 Example usage for `GET /apiv2/status`:
