@@ -96,6 +96,7 @@ curl -X POST -H "Token: <Your Token Key>" -d "{...}" "http://localhost:2095/app/
 | `GET /apiv2/inbounds`   | Get inbound object(s)    | `id` (string, optional): Specific inbound ID    |
 | `GET /apiv2/outbounds`  | Get outbound objects     | none                                            |
 | `GET /apiv2/endpoints`  | Get endpoint objects     | none                                            |
+| `GET /apiv2/services`   | Get service objects      | none                                            |
 | `GET /apiv2/tls`        | Get tls objects          | none                                            |
 | `GET /apiv2/clients`    | Get client objects       | `id` (string, optional): Specific client ID     |
 | `GET /apiv2/config`     | Get config objects       | none                                            |
