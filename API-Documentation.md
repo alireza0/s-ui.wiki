@@ -113,9 +113,21 @@ curl -X POST -H "Token: <Your Token Key>" -d "{...}" "http://localhost:2095/app/
 Example usage for `GET /apiv2/status`:
 
 ```
-curl -H "Token: <Your Token Key>" "http://localhost:2095/app/apiv2/status?r=cpu,ram"
+curl -H "Token: <Your Token Key>" "http://localhost:2095/app/apiv2/status?r=cpu,mem,net,sys,sbd,dsk,swp,dio"
 ```
 
+You can choose which information you need from following options:
+
+| Query option | Return |
+|--------|--------|
+| cpu | CPU status |
+| mem | RAM status |
+| net | Network statistics |
+| sys | System information |
+| sbd | Sing-box information |
+| dsk | Disk status |
+| dio | Disk Usage Statistics |
+| swp | Swap status |
 
 ***
 
