@@ -128,6 +128,7 @@ You can choose which information you need from following options:
 | dsk | Disk status |
 | dio | Disk Usage Statistics |
 | swp | Swap status |
+| db  | Stats and Usages |
 
 ***
 
