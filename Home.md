@@ -2,4 +2,4 @@
 
 I am trying to complete the wiki here.
 
-Feel free to contribute and help the community
+Feel free to contribute and help the community.
