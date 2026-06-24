@@ -72,14 +72,15 @@ A failure response, such as for an invalid API token, might look like this:
 
 ### **POST Endpoints**
 
-| Endpoint               | Description                | Request Parameters                               |
-|------------------------|----------------------------|--------------------------------------------------|
-| `POST /apiv2/save`      | Save configuration data   | `object` (string), `action` (string), `data` (JSON), `initUsers` (optional string) |
-| `POST /apiv2/restartApp`| Restart the application   | None                                             |
-| `POST /apiv2/restartSb` | Restart the Core          | None                                             |
-| `POST /apiv2/linkConvert`| Convert a link           | `link` (string)                                  |
-| `POST /apiv2/subConvert`| Convert a sub link to JSON| `link` (string)                                  |
-| `POST /apiv2/importdb`  | Import a database file    | `db` (file)                                      |
+| Endpoint                   | Description                | Request Parameters                               |
+|----------------------------|----------------------------|--------------------------------------------------|
+| `POST /apiv2/save`         | Save configuration data    | `object` (string), `action` (string), `data` (JSON), `initUsers` (optional string) |
+| `POST /apiv2/restartApp`   | Restart the application    | None                                             |
+| `POST /apiv2/restartSb`    | Restart the Core           | None                                             |
+| `POST /apiv2/resetTraffic` | Reset all client traffics  | None                                             |
+| `POST /apiv2/linkConvert`  | Convert a link             | `link` (string)                                  |
+| `POST /apiv2/subConvert`   | Convert a sub link to JSON | `link` (string)                                  |
+| `POST /apiv2/importdb`     | Import a database file     | `db` (file)                                      |
 
 Example usage for `POST /apiv2/save`:
 
