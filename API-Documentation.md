@@ -81,6 +81,8 @@ A failure response, such as for an invalid API token, might look like this:
 | `POST /apiv2/linkConvert`  | Convert a link             | `link` (string)                                  |
 | `POST /apiv2/subConvert`   | Convert a sub link to JSON | `link` (string)                                  |
 | `POST /apiv2/importdb`     | Import a database file     | `db` (file)                                      |
+| `POST /apiv2/getCertPing`  | Get sha256 from a remote server | `domain` (string), `port` (string)          |
+
 
 Example usage for `POST /apiv2/save`:
 
