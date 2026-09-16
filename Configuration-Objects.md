@@ -57,11 +57,12 @@ are copied into the outbound the subscriber receives for any inbound of that typ
   "vmess": { "name": "alice", "uuid": "b831381d-6324-4d53-ad4f-8cda48b30811", "alterId": 0 },
   "trojan": { "name": "alice", "password": "…" },
   "shadowsocks": { "name": "alice", "password": "…" },
-  "shadowsocks16": { "name": "alice", "password": "…" }
+  "shadowsocks16": { "name": "alice", "password": "…" },
+  "snell": { "name": "alice", "userkey": "…" }
 }
 ```
 
-Three details worth knowing:
+Four details worth knowing:
 
 - `name` and `alterId` are panel-side only and are never copied into the outbound.
 - `flow` is dropped when the inbound has no TLS, or when it uses a transport — XTLS flow is
@@ -69,6 +70,9 @@ Three details worth knowing:
 - Shadowsocks has two keys: `shadowsocks16` is used for the `2022-blake3-aes-128-gcm`
   method and `shadowsocks` for everything else. For the 2022 methods the delivered password
   is the inbound's password and the client's, joined with `:`.
+- Snell uses `userkey` rather than a password. It identifies the client alongside the
+  inbound's shared `psk`, which the panel adds to the outbound itself, so the subscriber
+  receives both.
 
 ### `links`
 

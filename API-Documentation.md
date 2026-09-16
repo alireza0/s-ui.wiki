@@ -108,6 +108,7 @@ A failure:
 | `/apiv2/stats` | Traffic statistics | `resource`, `tag`, `limit`, `start`, `end` |
 | `/apiv2/status` | Server and core status | `r` |
 | `/apiv2/onlines` | Currently online clients | — |
+| `/apiv2/sessions` | Live sessions | `resource`, `tag` |
 | `/apiv2/logs` | Core logs | `c`, `l` |
 | `/apiv2/changes` | Change log | `a`, `k`, `c` |
 | `/apiv2/keypairs` | Generate a keypair | `k`, `o` |
@@ -195,6 +196,26 @@ curl -H "Token: <Your Token Key>" \
 The `sbd` object also carries a `maintenance` flag, so a core stopped on purpose can be
 told apart from one that crashed.
 
+### `sessions`
+
+The connections the core is serving right now, one entry per session.
+
+| Parameter | Meaning |
+| --- | --- |
+| `resource` | What `tag` refers to: `user` (default), `inbound`, `outbound`, or `endpoint` for either side |
+| `tag` | The client name or tag to filter by. Omit for every session |
+
+```bash
+curl -H "Token: <Your Token Key>" \
+  "http://localhost:2095/app/apiv2/sessions?resource=user&tag=alice"
+```
+
+Each session carries `id`, `user`, `inbound`, `outbound`, `network`, `source`,
+`destination`, `domain`, `rule`, `createdAt` and the bytes moved so far as `up` and `down`.
+
+Sessions live in the running core, so this returns an empty list when the core is stopped
+rather than an error — a panel in maintenance mode is simply serving nobody.
+
 ### `logs`
 
 | Parameter | Meaning |
@@ -276,6 +297,7 @@ dramatically without losing any configuration.
 | `/apiv2/restartSb` | Restart the core | — |
 | `/apiv2/maintenance` | Stop the core and hold it stopped, or start it again | `enable` |
 | `/apiv2/resetTraffic` | Reset every client's traffic | — |
+| `/apiv2/closeSessions` | Disconnect one client | `u` |
 | `/apiv2/linkConvert` | Convert a share link into an outbound | `link` |
 | `/apiv2/subConvert` | Fetch a subscription and return its links | `link` |
 | `/apiv2/importdb` | Import a database file | `db` (file) |
@@ -349,6 +371,18 @@ dropped connection here as success and retry your next call after a few seconds.
 
 `restartSb` restarts only the sing-box core and leaves the panel up, so it answers
 normally.
+
+### `closeSessions`
+
+Disconnects a client, cutting its sessions across every inbound that has them:
+
+```bash
+curl -X POST -H "Token: <Your Token Key>" -d "u=alice" \
+  "http://localhost:2095/app/apiv2/closeSessions"
+```
+
+Nothing is blocked afterwards — the client may connect again straight away. To keep it out,
+disable the client with `save` instead.
 
 ### `resetTraffic`
 

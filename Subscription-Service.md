@@ -118,6 +118,9 @@ spelling and that the client is enabled.
 **The client fetches but shows no nodes** — the client has no inbounds assigned, or the
 assigned inbounds have no outbound JSON to hand out.
 
+**A Snell node is missing from a Clash subscription** — Clash has no place for a per-user
+Snell key, so Snell nodes appear in the JSON format only.
+
 **sing-box refuses the downloaded config** — download it and run `sing-box check -c
 config.json`. That reports the exact field, and the
 [JSON template page](https://github.com/alireza0/s-ui/wiki/Subscription-JSON-Template)
