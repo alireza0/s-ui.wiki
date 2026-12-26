@@ -6,6 +6,10 @@ Every panel setting, with its default. Read them with `GET /apiv2/settings`, wri
 All values are stored and returned as **strings**, including booleans (`"true"` / `"false"`)
 and numbers (`"2096"`).
 
+`secret`, `config`, `version`, `globalResetLast` and `maintenance` are listed here for
+completeness. They are not returned by `/apiv2/settings` and are ignored when you send them;
+`config` and `maintenance` have endpoints of their own.
+
 ---
 
 ## Panel server
@@ -21,8 +25,10 @@ and numbers (`"2096"`).
 | `webURI` | empty | Overrides the panel URL shown in the UI, for use behind a reverse proxy |
 | `secret` | random | Session signing key, generated at first start |
 | `sessionMaxAge` | `0` | Session lifetime in **minutes**. `0` means the session lasts until the browser closes |
+| `trustedProxies` | `127.0.0.0/8,::1/128` | Addresses or ranges of the reverse proxies whose `X-Forwarded-*` headers are believed |
 
-Changing any of the first seven restarts the panel.
+Except for `sessionMaxAge`, these take effect after a restart of the panel: press
+**Restart App**, or call `POST /apiv2/restartApp`.
 
 ## Subscription server
 
@@ -38,6 +44,11 @@ Changing any of the first seven restarts the panel.
 | `subUpdates` | `12` | `Profile-Update-Interval` header, in hours |
 | `subEncode` | `true` | Base64-encode the plain-link format |
 | `subShowInfo` | `false` | Append remaining traffic and days to link remarks |
+| `subRemarkPrefix` | `true` | Put the client's remark in front of every node name |
+| `subCustomHeaders` | empty | Extra response headers, one `Name: value` per line |
+
+The listen address, port, path, domain, certificate and custom headers also need a restart
+of the panel.
 
 ## Subscription templates
 
@@ -85,6 +96,8 @@ The flag is reported in `GET /apiv2/load` and in `GET /apiv2/status?r=sbd`.
 | Key | Default | Notes |
 | --- | --- | --- |
 | `timeLocation` | `Asia/Tehran` | Time zone used for scheduling and for timestamps in the UI |
+| `changesLog` | `true` | Record what administrators change |
+| `changesAge` | `0` | Days to keep the change log. `0` keeps everything |
 
 ---
 

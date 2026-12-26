@@ -27,15 +27,20 @@ know the public address itself — behind a reverse proxy or a CDN, for example.
 
 ## Formats
 
-One URL serves three formats, selected by the `format` query parameter:
+One URL serves several formats, selected by the `format` query parameter:
 
 | URL | Format | For |
 | --- | --- | --- |
-| `…/sub/<name>` | Plain links, one per line | v2rayN, v2rayNG, Nekoray, Streisand and most link-based clients |
-| `…/sub/<name>?format=json` | sing-box configuration | sing-box, SFI/SFA/SFM, Hiddify |
+| `…/sub/<name>` | Chosen by the app's `User-Agent`, plain links if it is not recognised | v2rayN, v2rayNG, Hiddify, Streisand and most link-based clients |
+| `…/sub/<name>?format=json` | sing-box configuration | sing-box, SFI/SFA/SFM |
 | `…/sub/<name>?format=clash` | Clash.Meta YAML | Clash.Meta, Mihomo, FlClash |
+| `…/sub/<name>?format=happ` | Plain links, adjusted for Happ | Happ |
 
 Any other `format` value returns `400 Error!`.
+
+Without `format`, the official sing-box apps get JSON, apps with `clash` in their name,
+Mihomo and Stash get Clash, and Happ gets its own links. Everything else gets plain links. If
+an app receives the wrong kind, add `format` to its link.
 
 ### Plain links
 
@@ -73,6 +78,8 @@ downloading the configuration — carries:
 | `Profile-Title` | The client's remark, or its name when no remark is set |
 | `Content-Disposition` | `attachment` with the same title as the filename |
 
+`subCustomHeaders` adds headers of your own, but cannot replace these four.
+
 `total=0` means unlimited, and `expire=0` means no expiry — that is how clients know not
 to draw a usage bar or a countdown.
 
@@ -101,6 +108,8 @@ This is how you hand a user one link that covers several panels.
 | `subUpdates` | `12` | `Profile-Update-Interval`, in hours |
 | `subEncode` | `true` | Base64-encode the plain-link format |
 | `subShowInfo` | `false` | Append traffic/expiry to link remarks |
+| `subRemarkPrefix` | `true` | Put the client's remark in front of node names |
+| `subCustomHeaders` | empty | Extra response headers, one `Name: value` per line |
 | `subJsonExt` | empty | The JSON subscription template |
 | `subClashExt` | empty | The Clash subscription template |
 | `subClashNoDefGrp` | `false` | Do not add the default `Proxy` / `Auto` groups |

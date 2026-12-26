@@ -1,6 +1,6 @@
 # Subscription Clash Template
 
-**Settings → Subscription → Clash**
+**Settings → Clash Subscription**
 
 This template controls what `…/sub/<client name>?format=clash` returns — a Clash.Meta
 (Mihomo) YAML configuration.
@@ -122,7 +122,7 @@ dns:
 rules:
   - GEOIP,Private,DIRECT
   - GEOSITE,category-ads-all,REJECT
-  - GEOSITE,ir,DIRECT
+  - GEOSITE,category-ir,DIRECT
   - GEOIP,IR,DIRECT
   - MATCH,Proxy
 ```

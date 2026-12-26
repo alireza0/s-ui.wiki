@@ -1,6 +1,6 @@
 # Subscription JSON Template
 
-**Settings → Subscription → JSON**
+**Settings → JSON Subscription**
 
 This template controls what `…/sub/<client name>?format=json` returns — the sing-box
 configuration your users' clients download.

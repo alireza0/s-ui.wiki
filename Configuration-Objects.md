@@ -4,8 +4,8 @@ The shape of the objects you read with `GET /apiv2/<object>` and write with
 `POST /apiv2/save`. See [API Documentation](https://github.com/alireza0/s-ui/wiki/API-Documentation)
 for the calls themselves.
 
-There are eight objects: `clients`, `inbounds`, `outbounds`, `endpoints`, `services`, `tls`,
-`config` and `settings`.
+There are eleven objects: `clients`, `inbounds`, `outbounds`, `endpoints`, `services`, `tls`,
+`rules`, `dnsservers`, `dnsrules`, `config` and `settings`.
 
 ---
 
@@ -41,9 +41,9 @@ A client is a subscription: a person, with a link, a traffic budget and a set of
 | `up` / `down` | number | Current period's usage, in bytes |
 | `totalUp` / `totalDown` | number | Lifetime usage, across resets |
 | `createdAt` / `onlineAt` | number | Unix seconds; `onlineAt` is the last time traffic was seen |
-| `delayStart` | boolean | Start counting the expiry from first use instead of from creation |
+| `delayStart` | boolean | Start counting from the first traffic. The panel then sets the expiry to `resetDays` days later, or the first reset when `autoReset` is on |
 | `autoReset` | boolean | Reset usage periodically |
-| `resetDays` | number | Days between resets when `autoReset` is on |
+| `resetDays` | number | Days between resets when `autoReset` is on; the length of the subscription when only `delayStart` is |
 | `nextReset` | number | Unix seconds of the next scheduled reset |
 
 ### `config`
@@ -93,6 +93,7 @@ Each entry is `{ "type": …, "remark": …, "uri": … }`:
 | `id` | number | Assigned by the panel |
 | `type` | string | sing-box inbound type: `vless`, `vmess`, `trojan`, `hysteria2`, `shadowsocks`, … |
 | `tag` | string | **Unique.** This is the node name users see in their client |
+| `enable` | boolean | On when omitted. A disabled inbound does not run and is left out of subscriptions |
 | `tls_id` | number | References a `tls` object. `0` for none |
 | `addrs` | JSON array | Public addresses this inbound is reachable at. See below |
 | `out_json` | JSON | The outbound template handed to subscribers for this inbound |
@@ -115,7 +116,8 @@ port. Each entry produces **its own node** in the subscription:
 
 An empty `addrs` list means one node, using the address already in `out_json`.
 
-Node tags are built as `<client remark><inbound tag><addr remark>`. If two would collide,
+Node tags are built as `<client remark><inbound tag><addr remark>`. The client remark is left
+out when `subRemarkPrefix` is off. If two would collide,
 the later ones get a `-2`, `-3` suffix — addresses that already carry distinct remarks are
 left alone.
 
@@ -212,15 +214,54 @@ it out means one certificate can serve many inbounds and be renewed in one place
 
 ---
 
+## `rules` and `dnsrules`
+
+Route rules and DNS rules, each an ordered list. The first match decides.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | number | Assigned by the panel |
+| `name` | string | Label shown in the panel, not sent to sing-box |
+| `rule` | JSON | The rule, as sing-box reads it |
+| `stamp` | string | Identifies the content. Optional: when you send it back with an edit, the save is refused if someone else changed the rule meanwhile |
+
+```json
+{ "name": "Block torrent", "rule": { "protocol": ["bittorrent"], "action": "reject" } }
+```
+
+The order is changed with the `sort` action, see
+[API Documentation](https://github.com/alireza0/s-ui/wiki/API-Documentation#rules-and-dns).
+
+---
+
+## `dnsservers`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | number | Assigned by the panel |
+| `type` | string | sing-box DNS server type: `local`, `udp`, `tls`, `https`, … |
+| `tag` | string | **Unique** |
+| `stamp` | string | As for rules |
+| *(any other field)* | — | Passed through to sing-box |
+
+A server that something still refers to, such as `dns.final` or a rule, cannot be deleted
+or renamed.
+
+---
+
 ## `config`
 
 The sing-box configuration skeleton for the **server's own core** — `log`, `dns`, `route`,
-`experimental`. Inbounds, outbounds, endpoints and services are merged into it from their
-own tables when the core starts.
+`experimental`. Inbounds, outbounds, endpoints, services, rules and DNS servers are merged
+into it from their own tables when the core starts.
 
-Saving `config` restarts the core in the background once the change is committed. If the
-new configuration is rejected, the save is rolled back and the core keeps running the
-previous one.
+Since 1.7.0 it may not contain `route.rules`, `dns.servers` or `dns.rules`: they are the
+objects above, and a `config` that carries them is refused. `route.rule_set`, `route.final`
+and `dns.final` still belong here.
+
+A new `config` is tried out before it is stored. If sing-box cannot start with it, nothing
+is saved and the core keeps running the previous one. Changes outside `dns` and `route`
+restart the core in the background once they are committed.
 
 ---
 
@@ -233,5 +274,6 @@ Panel settings as a flat key/value object. See
 { "subPort": "2096", "subUpdates": "12", "subEncode": "true" }
 ```
 
-Values are strings, including booleans and numbers. Changing `webPort`, `webPath`,
-`webCertFile` or `webKeyFile` restarts the panel.
+Values are strings, including booleans and numbers. A new address, port, path, domain or
+certificate takes effect after a restart of the panel: press **Restart App**, or call
+`POST /apiv2/restartApp`.

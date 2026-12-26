@@ -95,16 +95,19 @@ A failure:
 
 | Endpoint | Description | Query parameters |
 | --- | --- | --- |
-| `/apiv2/load` | Everything the panel needs for a full refresh | `lu` — last update, unix seconds |
+| `/apiv2/load` | Everything the panel needs for a full refresh | `lu` — `time` from the previous answer |
 | `/apiv2/inbounds` | Inbound objects | `id` (optional) |
 | `/apiv2/outbounds` | Outbound objects | — |
 | `/apiv2/endpoints` | Endpoint objects | — |
 | `/apiv2/services` | Service objects | — |
 | `/apiv2/tls` | TLS objects | — |
 | `/apiv2/clients` | Client objects | `id` (optional) |
+| `/apiv2/rules` | Route rules, in order | — |
+| `/apiv2/dnsservers` | DNS servers | — |
+| `/apiv2/dnsrules` | DNS rules, in order | — |
 | `/apiv2/config` | The core's configuration skeleton | — |
 | `/apiv2/users` | Panel users | — |
-| `/apiv2/settings` | All panel settings | — |
+| `/apiv2/settings` | Panel settings | — |
 | `/apiv2/stats` | Traffic statistics | `resource`, `tag`, `limit`, `start`, `end` |
 | `/apiv2/status` | Server and core status | `r` |
 | `/apiv2/onlines` | Currently online clients | — |
@@ -117,16 +120,17 @@ A failure:
 
 ### `load`
 
-The polling endpoint. Pass the timestamp of your last poll as `lu`; if nothing changed
-since, the response contains only `onlines` and `maintenance`, which keeps repeated polling
-cheap.
+The polling endpoint. Every answer carries `time`; send it back as `lu` on the next poll. If
+nothing changed since, the response contains only `time`, `onlines` and `maintenance`, which
+keeps repeated polling cheap. Your own clock in unix seconds also works as `lu`.
 
 ```bash
-curl -H "Token: <Your Token Key>" "http://localhost:2095/app/apiv2/load?lu=1757000000"
+curl -H "Token: <Your Token Key>" "http://localhost:2095/app/apiv2/load?lu=1757000000000"
 ```
 
 When something *has* changed, `obj` carries `config`, `clients`, `tls`, `inbounds`,
-`outbounds`, `endpoints`, `services`, `subURI`, `enableTraffic`, `onlines` and `os`.
+`outbounds`, `endpoints`, `services`, `rules`, `dnsservers`, `dnsrules`, `subURI`,
+`enableTraffic`, `onlines` and `os`.
 
 `maintenance` is always present, so a core that was stopped on purpose is never mistaken
 for one that crashed. When the core is down for any other reason, `lastLog` carries the
@@ -249,7 +253,7 @@ Generates key material so you do not have to run `sing-box generate` yourself.
 
 | Parameter | Meaning |
 | --- | --- |
-| `k` | `ech`, `tls`, `reality` or `wireguard` |
+| `k` | `ech`, `tls`, `tls-client`, `reality`, `wireguard` or `openvpn` |
 | `o` | Type-specific options |
 
 ```bash
@@ -282,8 +286,8 @@ curl -H "Token: <Your Token Key>" -OJ \
 ```
 
 `exclude` is a comma-separated list of tables to leave out. The tables are `settings`,
-`tls`, `inbounds`, `outbounds`, `services`, `endpoints`, `users`, `tokens`, `stats`,
-`clients` and `changes`. Excluding `stats` and `changes` usually shrinks the file
+`tls`, `inbounds`, `outbounds`, `services`, `endpoints`, `route_rules`, `dns_servers`,
+`dns_rules`, `users`, `tokens`, `stats`, `clients` and `changes`. Excluding `stats` and `changes` usually shrinks the file
 dramatically without losing any configuration.
 
 ---
@@ -298,6 +302,7 @@ dramatically without losing any configuration.
 | `/apiv2/maintenance` | Stop the core and hold it stopped, or start it again | `enable` |
 | `/apiv2/resetTraffic` | Reset every client's traffic | — |
 | `/apiv2/closeSessions` | Disconnect one client | `u` |
+| `/apiv2/delChanges` | Clear the change log | — |
 | `/apiv2/linkConvert` | Convert a share link into an outbound | `link` |
 | `/apiv2/subConvert` | Fetch a subscription and return its links | `link` |
 | `/apiv2/importdb` | Import a database file | `db` (file) |
@@ -309,9 +314,9 @@ The single write endpoint for every object.
 
 | Field | Value |
 | --- | --- |
-| `object` | `clients`, `tls`, `inbounds`, `outbounds`, `endpoints`, `services`, `config` or `settings` |
-| `action` | `new`, `edit` or `del` (`settings` ignores this; the panel sends `set`) |
-| `data` | The object as JSON. For `del`, the id is enough |
+| `object` | `clients`, `tls`, `inbounds`, `outbounds`, `endpoints`, `services`, `rules`, `dnsservers`, `dnsrules`, `config` or `settings` |
+| `action` | `new`, `edit` or `del`. `config` and `settings` ignore this; the panel sends `set` for settings. Rules have [a few more](#rules-and-dns) |
+| `data` | The object as JSON. For `del`, the id or the tag — [see below](#deleting) |
 | `initUsers` | Optional, `inbounds` only: client ids to attach to a newly created inbound |
 
 The response returns the affected objects in the same shape as the matching `GET`
@@ -335,17 +340,67 @@ curl -X POST -H "Token: <Your Token Key>" \
   "http://localhost:2095/app/apiv2/save"
 ```
 
-Delete one:
+#### Deleting
+
+`data` is a bare JSON value, not an object, and which one depends on the object:
+
+| Object | `data` | Example |
+| --- | --- | --- |
+| `clients`, `tls` | The id | `data=7` |
+| `inbounds`, `outbounds`, `endpoints`, `services`, `dnsservers` | The tag, as a JSON string | `data="vless-in"` |
+| `rules`, `dnsrules` | The id | `data=3` |
 
 ```bash
 curl -X POST -H "Token: <Your Token Key>" \
-  -d "object=clients" -d "action=del" -d 'data={"id":7}' \
+  -d "object=clients" -d "action=del" -d "data=7" \
+  "http://localhost:2095/app/apiv2/save"
+
+curl -X POST -H "Token: <Your Token Key>" \
+  -d "object=inbounds" -d "action=del" -d 'data="vless-in"' \
   "http://localhost:2095/app/apiv2/save"
 ```
 
-Writes run in a transaction: if anything fails the whole save is rolled back. Saving
-something the core depends on restarts it in the background **after** the change is
-committed, so a rollback never leaves the core running a configuration that was not saved.
+Something that is still in use is not deleted: a certificate an inbound uses, or an outbound
+a rule names. The message says what has to change first.
+
+#### Rules and DNS
+
+Since 1.7.0 route rules, DNS servers and DNS rules are objects of their own. `config` is
+refused when it carries `route.rules`, `dns.servers` or `dns.rules`.
+
+A rule is `{"name": …, "rule": {…}}`, where `rule` is the sing-box rule and `name` is only a
+label. New rules go to the end of the list:
+
+```bash
+curl -X POST -H "Token: <Your Token Key>" \
+  -d "object=rules" -d "action=new" \
+  -d 'data={"name":"Block torrent","rule":{"protocol":["bittorrent"],"action":"reject"}}' \
+  "http://localhost:2095/app/apiv2/save"
+```
+
+`rules` and `dnsrules` take these extra actions:
+
+| Action | `data` |
+| --- | --- |
+| `sort` | Every id of the list in the new order, e.g. `[3,1,2]` |
+| `addbulk` | An array of rules, added at the end |
+| `replace` | An array of rules that takes the place of the whole list |
+
+A DNS server is the sing-box server object:
+
+```bash
+curl -X POST -H "Token: <Your Token Key>" \
+  -d "object=dnsservers" -d "action=new" \
+  -d 'data={"type":"https","tag":"adguard","server":"94.140.14.14"}' \
+  "http://localhost:2095/app/apiv2/save"
+```
+
+#### What happens on a save
+
+Writes run in a transaction: if anything fails the whole save is rolled back. Whatever the
+core has to be restarted for happens in the background **after** the change is committed, so
+a rollback never leaves the core running a configuration that was not saved. Rule and DNS
+changes are tried out first and then given to the running core, usually without a restart.
 
 ### `maintenance`
 
@@ -386,8 +441,9 @@ disable the client with `save` instead.
 
 ### `resetTraffic`
 
-Zeroes every client's `up` and `down` and restarts the core. Lifetime `totalUp` and
-`totalDown` are not affected. For a scheduled version, set `globalReset` in
+Zeroes every client's `up` and `down`, after adding them to the lifetime `totalUp` and
+`totalDown`. Clients that were disabled for using up their volume are enabled again; those
+you disabled yourself and expired ones stay disabled. The core is not restarted. For a scheduled version, set `globalReset` in
 [Settings](https://github.com/alireza0/s-ui/wiki/Settings-Reference).
 
 ### `linkConvert` and `subConvert`
@@ -443,6 +499,8 @@ manage the session and the tokens themselves:
 | `GET /api/tokens` | List API tokens |
 | `POST /api/addToken` | Create an API token |
 | `POST /api/deleteToken` | Revoke an API token |
+| `GET /api/checkUpdate` | Look for a newer panel version |
+| `POST /api/update` | Install the newer panel version |
 | `GET /api/singbox-config` | Download the core's generated sing-box configuration |
 
 Creating and revoking tokens takes effect immediately — the running `/apiv2` handler
