@@ -2,6 +2,10 @@
 
 Documentation for [S-UI](https://github.com/alireza0/s-ui), a web panel for sing-box.
 
+**Step-by-step guides** for installation, inbounds, routing, subscription and security are at
+**[docs.alireza0.dev](https://docs.alireza0.dev/docs/s-ui/)** | [فارسی](https://docs.alireza0.dev/fa/docs/s-ui/).
+This wiki is the detailed reference.
+
 Feel free to contribute and help the community.
 
 ## Subscriptions
@@ -20,5 +24,5 @@ How clients fetch their configuration from the panel.
 
 ## Getting started
 
-Installation, ports and default credentials are covered in the
-[README](https://github.com/alireza0/s-ui#readme).
+See the [installation guide](https://docs.alireza0.dev/docs/s-ui/install/). Ports and default
+credentials are also in the [README](https://github.com/alireza0/s-ui#readme).
